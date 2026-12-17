@@ -30,6 +30,16 @@ const runIfNotDry = isDryRun ? dryRun : run
 const step = msg => console.log(colors.cyan(msg))
 
 async function main() {
+  // the release commit must only contain the release changes
+  const { stdout: status } = await run('git', ['status', '--porcelain'], {
+    stdio: 'pipe'
+  })
+  if (status) {
+    throw new Error(
+      `working tree is not clean, commit or stash these changes first:\n${status}`
+    )
+  }
+
   let targetVersion = args._[0]
 
   if (!targetVersion) {
@@ -99,7 +109,12 @@ async function main() {
   const { stdout } = await run('git', ['diff'], { stdio: 'pipe' })
   if (stdout) {
     step('\nCommitting changes...')
-    await runIfNotDry('git', ['add', '-A'])
+    await runIfNotDry('git', [
+      'add',
+      'package.json',
+      'CHANGELOG.md',
+      'pnpm-lock.yaml'
+    ])
     await runIfNotDry('git', ['commit', '-m', `release: v${targetVersion}`])
   } else {
     console.log('No changes to commit.')
