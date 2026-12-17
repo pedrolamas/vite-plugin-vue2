@@ -82,7 +82,10 @@ export async function handleHotUpdate(
 
   // force reload if CSS vars injection changed: the injection code is part of
   // the compiled script, so updating the style module alone is not enough
-  if (prevDescriptor.cssVars.join('') !== descriptor.cssVars.join('')) {
+  if (
+    JSON.stringify(prevDescriptor.cssVars) !==
+    JSON.stringify(descriptor.cssVars)
+  ) {
     affectedModules.add(scriptModule)
     affectedModules.add(mainModule)
   }
