@@ -179,6 +179,21 @@ export function declareTests(isBuild: boolean) {
     expect(await getComputedColor(el!)).toBe(`rgb(255, 0, 0)`)
     await el!.click()
     expect(await getComputedColor(el!)).toBe(`rgb(0, 128, 0)`)
+    if (!isBuild) {
+      // using a new variable in the style changes the injected CSS vars,
+      // which live in the compiled script, so the component must reload
+      await updateFile('css/TestCssVBind.vue', content =>
+        content.replace(
+          'color: v-bind(color);',
+          'color: v-bind(color);\n  background-color: v-bind(bg);'
+        )
+      )
+      await expectByPolling(
+        () =>
+          page.$eval('.css-v-bind', e => getComputedStyle(e).backgroundColor),
+        'rgb(0, 0, 255)'
+      )
+    }
   })
 
   if (!isBuild) {

@@ -78,10 +78,11 @@ export async function handleHotUpdate(
   const prevStyles = prevDescriptor.styles || []
   const nextStyles = descriptor.styles || []
 
-  // force reload if CSS vars injection changed
-  // if (prevDescriptor.cssVars.join('') !== descriptor.cssVars.join('')) {
-  //   affectedModules.add(mainModule)
-  // }
+  // force reload if CSS vars injection changed: the injection code is part of
+  // the compiled script, so updating the style module alone is not enough
+  if (prevDescriptor.cssVars.join('') !== descriptor.cssVars.join('')) {
+    affectedModules.add(mainModule)
+  }
 
   // force reload if scoped status has changed
   if (prevStyles.some(s => s.scoped) !== nextStyles.some(s => s.scoped)) {
