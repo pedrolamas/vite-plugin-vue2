@@ -196,6 +196,29 @@ export function declareTests(isBuild: boolean) {
     }
   })
 
+  test('css v-bind (tsx script)', async () => {
+    const el = await getEl('.css-v-bind-tsx')
+    expect(await getComputedColor(el!)).toBe(`rgb(255, 0, 0)`)
+    if (!isBuild) {
+      // a tsx script is served as its own module in dev, which holds the
+      // CSS vars injection and must be reloaded along with the main module
+      await updateFile('css/TestCssVBindTsx.vue', content =>
+        content.replace(
+          'color: v-bind(color);',
+          'color: v-bind(color);\n  background-color: v-bind(bg);'
+        )
+      )
+      await expectByPolling(
+        () =>
+          page.$eval(
+            '.css-v-bind-tsx',
+            e => getComputedStyle(e).backgroundColor
+          ),
+        'rgb(0, 0, 255)'
+      )
+    }
+  })
+
   if (!isBuild) {
     test('server.fs restrictions', async () => {
       // denied by the default `server.fs.deny` (`.env.*`)

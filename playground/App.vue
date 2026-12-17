@@ -12,6 +12,7 @@ import TestAssets from './test-assets/TestAssets.vue'
 import TestES2020Features from './TestES2020Features.vue'
 import TestComponent from './test-component/TestComponent.vue'
 import TestCssVBind from './css/TestCssVBind.vue'
+import TestCssVBindTsx from './css/TestCssVBindTsx.vue'
 </script>
 
 <template>
@@ -30,5 +31,6 @@ import TestCssVBind from './css/TestCssVBind.vue'
     <TestES2020Features />
     <TestComponent />
     <TestCssVBind />
+    <TestCssVBindTsx />
   </div>
 </template>
