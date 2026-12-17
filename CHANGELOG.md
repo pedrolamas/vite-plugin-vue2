@@ -1,3 +1,12 @@
+## [2.5.3](https://github.com/pedrolamas/vite-plugin-vue2/compare/v2.5.2...v2.5.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* **hmr:** reload when the CSS variables used by v-bind() change ([#6](https://github.com/pedrolamas/vite-plugin-vue2/issues/6)) ([8b93b6e](https://github.com/pedrolamas/vite-plugin-vue2/commit/8b93b6ee560c120711e42b5a6dbf641a8cd0c9d0))
+
+
+
 ## [2.5.2](https://github.com/pedrolamas/vite-plugin-vue2/compare/v2.5.1...v2.5.2) (2026-12-17)
 
 
