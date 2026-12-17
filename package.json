@@ -1,6 +1,6 @@
 {
   "name": "@pedrolamas/plugin-vue2",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Vite 8 plugin for Vue 2.7 single-file components support",
   "license": "MIT",
   "author": "Pedro Lamas",
@@ -45,7 +45,6 @@
     "@rolldown/pluginutils": "^1.1.2",
     "@types/fs-extra": "^11.0.4",
     "conventional-changelog-cli": "^2.2.2",
-    "debug": "^4.4.3",
     "enquirer": "^2.4.1",
     "esno": "^4.8.0",
     "execa": "^9.6.1",

@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import { createFilter, mergeAlias } from 'vite'
+import { createFilter, mergeAlias, normalizePath } from 'vite'
 import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite'
 import { exactRegex, makeIdFiltersToMatchWithQuery } from '@rolldown/pluginutils'
 import type {
@@ -99,6 +99,12 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin {
     name: 'vite:vue2',
 
     handleHotUpdate(ctx) {
+      ctx.server.ws.send({
+        type: 'custom',
+        event: 'file-changed',
+        data: { file: normalizePath(ctx.file) }
+      })
+
       if (!filter(ctx.file)) {
         return
       }
@@ -128,6 +134,21 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin {
         cssDevSourcemap:
           config.dev.sourcemap?.css ?? config.css?.devSourcemap ?? false,
         devToolsEnabled: !config.isProduction
+      }
+
+      // suppress warnings for scoped CSS pseudo selectors that lightningcss
+      // does not recognize; they are compiled away by `transformStyle`
+      const _warn = config.logger.warn
+      config.logger.warn = (...args) => {
+        const msg = args[0]
+        if (
+          /\[lightningcss\] '(deep|v-deep|global)' is not recognized as a valid pseudo-/.test(
+            msg
+          )
+        ) {
+          return
+        }
+        _warn(...args)
       }
     },
 
@@ -239,6 +260,10 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin {
           const descriptor = query.src
             ? getSrcDescriptor(filename, query)!
             : getDescriptor(filename, options, this.environment.config)!
+
+          if (query.src) {
+            this.addWatchFile(filename)
+          }
 
           if (query.type === 'template') {
             return {

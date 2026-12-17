@@ -89,7 +89,7 @@ Gotchas:
 
 ## Build
 
-`unbuild` with `inlineDependencies: true` — runtime deps (`slash`, `hash-sum`, `debug`, `@rolldown/pluginutils`) are **devDependencies** and get bundled into `dist/`. Only `vite` and `vue/compiler-sfc` stay external. Add new runtime deps as devDependencies to match.
+`unbuild` with `inlineDependencies: true` — runtime deps (`slash`, `hash-sum`, `@rolldown/pluginutils`) are **devDependencies** and get bundled into `dist/`. Only `vite` and `vue/compiler-sfc` stay external. Add new runtime deps as devDependencies to match.
 
 `scripts/patchCJS.ts` then regex-rewrites `dist/index.cjs` so `require(...)` returns the function directly. It's brittle to unbuild/rollup codegen changes and `process.exit(1)`s if its pattern stops matching — if `pnpm build` fails there after a toolchain bump, that's why.
 

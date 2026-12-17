@@ -1,6 +1,6 @@
 import path from 'node:path'
 import type { SFCBlock, SFCDescriptor } from 'vue/compiler-sfc'
-import { transformWithOxc } from 'vite'
+import { normalizePath, transformWithOxc } from 'vite'
 import type { Rolldown } from 'vite'
 import type { RawSourceMap } from 'source-map'
 import {
@@ -111,14 +111,27 @@ var __component__ = /*#__PURE__*/__normalizer(
       `import __VUE_HMR_RUNTIME__ from "${HMR_RUNTIME_ID}"`,
       `if (!__VUE_HMR_RUNTIME__.isRecorded(${id})) {`,
       `  __VUE_HMR_RUNTIME__.createRecord(${id}, __component__.options)`,
-      `}`
+      `}`,
+      `import.meta.hot.on('file-changed', ({ file }) => {`,
+      `  __VUE_HMR_RUNTIME__.CHANGED_FILE = file`,
+      `})`
     )
     // check if the template is the only thing that changed
-    if (
-      hasFunctional ||
-      (prevDescriptor && isOnlyTemplateChanged(prevDescriptor, descriptor))
-    ) {
+    if (hasFunctional) {
       output.push(`export const _rerender_only = true`)
+    } else if (
+      prevDescriptor &&
+      isOnlyTemplateChanged(prevDescriptor, descriptor)
+    ) {
+      // only consider re-render if the HMR is triggered by the current
+      // component, otherwise reload. Vite caches the transform result, so if
+      // the HMR is triggered by a file the component relies on (e.g. a
+      // `<script src>`), a reload is required.
+      output.push(
+        `export const _rerender_only = __VUE_HMR_RUNTIME__.CHANGED_FILE === ${JSON.stringify(
+          normalizePath(filename)
+        )}`
+      )
     }
     output.push(
       `import.meta.hot.accept(mod => {`,

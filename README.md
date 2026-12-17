@@ -73,6 +73,18 @@ By default the following tag/attribute combinations are transformed, and can be 
 
 Note that only attribute values that are static strings are transformed. Otherwise, you'd need to import the asset manually, e.g. `import imgUrl from '../image.png'`.
 
+## Scoped CSS with Lightning CSS
+
+When using `css.transformer: 'lightningcss'`, Lightning CSS parses `<style>` blocks before the plugin compiles scoped styles. Use `:deep()` or `::v-deep` for deep selectors: the `>>>` and `/deep/` combinators are rejected by Lightning CSS with an `Invalid dangling combinator in selector` error.
+
+```vue
+<style scoped>
+.a :deep(.b) {
+  color: red;
+}
+</style>
+```
+
 ## Example for passing options to `vue/compiler-sfc`:
 
 ```ts

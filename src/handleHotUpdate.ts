@@ -8,8 +8,6 @@ import {
 import { getResolvedScript, setResolvedScript } from './script'
 import type { ResolvedOptions } from '.'
 
-const directRequestRE = /(\?|&)direct\b/
-
 /**
  * Vite-specific HMR handling
  */
@@ -34,11 +32,15 @@ export async function handleHotUpdate(
   const { descriptor } = createDescriptor(file, content, options)
 
   let needRerender = false
-  const affectedModules = new Set<ModuleNode | undefined>()
-  const mainModule = modules.find(
+  const nonJsModules = modules.filter(m => m.type !== 'js')
+  const jsModules = modules.filter(m => m.type === 'js')
+  const affectedModules = new Set<ModuleNode | undefined>(
+    nonJsModules // this plugin does not handle non-js modules
+  )
+  const mainModule = jsModules.find(
     (m) => !/type=/.test(m.url) || /type=script/.test(m.url)
   )
-  const templateModule = modules.find((m) => /type=template/.test(m.url))
+  const templateModule = jsModules.find((m) => /type=template/.test(m.url))
 
   const scriptChanged = hasScriptChanged(prevDescriptor, descriptor)
   if (scriptChanged) {
@@ -52,7 +54,7 @@ export async function handleHotUpdate(
           descriptor.scriptSetup?.lang || descriptor.script?.lang
         }$`
       )
-      scriptModule = modules.find((m) => scriptModuleRE.test(m.url))
+      scriptModule = jsModules.find((m) => scriptModuleRE.test(m.url))
     }
     affectedModules.add(scriptModule || mainModule)
   }
@@ -96,11 +98,10 @@ export async function handleHotUpdate(
     const next = nextStyles[i]
     if (!prev || !isEqualBlock(prev, next)) {
       didUpdateStyle = true
-      const mod = modules.find(
+      const mod = jsModules.find(
         (m) =>
           m.url.includes(`type=style&index=${i}`) &&
-          m.url.endsWith(`.${next.lang || 'css'}`) &&
-          !directRequestRE.test(m.url)
+          m.url.endsWith(`.${next.lang || 'css'}`)
       )
       if (mod) {
         affectedModules.add(mod)
@@ -131,7 +132,7 @@ export async function handleHotUpdate(
       const prev = prevCustoms[i]
       const next = nextCustoms[i]
       if (!prev || !isEqualBlock(prev, next)) {
-        const mod = modules.find((m) =>
+        const mod = jsModules.find((m) =>
           m.url.includes(`type=${prev.type}&index=${i}`)
         )
         if (mod) {

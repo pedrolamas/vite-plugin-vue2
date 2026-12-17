@@ -84,6 +84,27 @@ export function declareTests(isBuild: boolean) {
       )
       await expectByPolling(() => getText('.hmr-increment'), 'count is 1337')
     })
+
+    test('hmr (script src change after template-only change)', async () => {
+      expect(await getText('.hmr-script-src')).toMatch('from script src')
+      // template-only change: re-render
+      await updateFile('hmr/TestHmrScriptSrc.vue', content =>
+        content.replace('HMR with script src', 'HMR with script src!')
+      )
+      await expectByPolling(
+        async () =>
+          (await page.$$eval('h2', els => els.map(e => e.textContent))).join(),
+        'HMR with script src!'
+      )
+      // a change to the script src must reload, not re-render
+      await updateFile('hmr/script-src.js', content =>
+        content.replace('from script src', 'from updated script src')
+      )
+      await expectByPolling(
+        () => getText('.hmr-script-src'),
+        'from updated script src'
+      )
+    })
   }
 
   test('SFC <style scoped>', async () => {

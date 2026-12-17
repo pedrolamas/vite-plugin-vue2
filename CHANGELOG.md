@@ -1,3 +1,21 @@
+## [2.5.1](https://github.com/pedrolamas/vite-plugin-vue2/compare/v2.5.0...v2.5.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* check server.fs before loading files ([#5](https://github.com/pedrolamas/vite-plugin-vue2/issues/5)) ([b256cf5](https://github.com/pedrolamas/vite-plugin-vue2/commit/b256cf5c0f4dd972622b96bf120a5a5eab405854))
+
+
+
+## [2.5.1](https://github.com/pedrolamas/vite-plugin-vue2/compare/v2.5.0...v2.5.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* check server.fs before loading files ([#5](https://github.com/pedrolamas/vite-plugin-vue2/issues/5)) ([b256cf5](https://github.com/pedrolamas/vite-plugin-vue2/commit/b256cf5c0f4dd972622b96bf120a5a5eab405854))
+
+
+
 # [2.5.0](https://github.com/pedrolamas/vite-plugin-vue2/compare/v2.4.2-beta.1...v2.5.0) (2026-11-27)
 
 

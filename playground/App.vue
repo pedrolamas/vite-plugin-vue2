@@ -7,6 +7,7 @@ import TestCssModules from './css/TestCssModules.vue'
 import TestEmptyCss from './css/TestEmptyCss.vue'
 import TestCustomBlock from './custom/TestCustomBlock.vue'
 import TestHmr from './hmr/TestHmr.vue'
+import TestHmrScriptSrc from './hmr/TestHmrScriptSrc.vue'
 import TestAssets from './test-assets/TestAssets.vue'
 import TestES2020Features from './TestES2020Features.vue'
 import TestComponent from './test-component/TestComponent.vue'
@@ -24,6 +25,7 @@ import TestCssVBind from './css/TestCssVBind.vue'
     <TestCustomBlock />
     <TestEmptyCss />
     <TestHmr />
+    <TestHmrScriptSrc />
     <TestAssets />
     <TestES2020Features />
     <TestComponent />
