@@ -19,7 +19,7 @@ pnpm release      # interactive: version bump → test → build → changelog �
 
 `pnpm release` refuses to run on a dirty working tree and commits only `package.json`, `CHANGELOG.md` and `pnpm-lock.yaml`.
 
-There is **no typecheck or lint script**. `pnpm build` is the de-facto typecheck (unbuild emits declarations). Formatting is Prettier **2.x** (`.prettierrc`: no semicolons, single quotes, no trailing commas, `arrowParens: avoid`); `pnpm format:check` checks it (CI runs it), and `.prettierignore` skips generated files (`dist`, `temp`, `pnpm-lock.yaml`, `CHANGELOG.md`).
+There is **no typecheck or lint script**. `pnpm build` is the de-facto typecheck (unbuild emits declarations). Formatting is Prettier **3.x** (`.prettierrc`: no semicolons, single quotes, no trailing commas, `arrowParens: avoid`); `pnpm format:check` checks it (CI runs it), and `.prettierignore` skips generated files (`dist`, `temp`, `pnpm-lock.yaml`, `CHANGELOG.md`).
 
 Run a single test by name (test names are in `test/test.spec.ts`):
 
