@@ -159,7 +159,10 @@ var __component__ = /*#__PURE__*/__normalizer(
         lang: 'ts',
         sourcemap: options.sourceMap
       },
-      resolvedMap
+      resolvedMap,
+      // so that the `tsconfig` option of Vite is respected
+      options.viteConfig,
+      options.devServer?.watcher
     )
     resolvedCode = code
     resolvedMap = resolvedMap ? (map as unknown as RawSourceMap) : resolvedMap

@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { createFilter, mergeAlias } from 'vite'
-import type { Plugin, ViteDevServer } from 'vite'
+import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite'
 import { exactRegex, makeIdFiltersToMatchWithQuery } from '@rolldown/pluginutils'
 import type {
   SFCBlock,
@@ -12,6 +12,7 @@ import type * as _compiler from 'vue/compiler-sfc'
 import { resolveCompiler } from './compiler'
 import { parseVueRequest } from './utils/query'
 import { getDescriptor, getSrcDescriptor } from './utils/descriptorCache'
+import { assertFileLoadingAllowed } from './utils/fsServe'
 import { getResolvedScript } from './script'
 import { transformMain } from './main'
 import { handleHotUpdate } from './handleHotUpdate'
@@ -55,6 +56,7 @@ export interface ResolvedOptions extends Options {
   sourceMap: boolean
   cssDevSourcemap: boolean
   devServer?: ViteDevServer
+  viteConfig?: ResolvedConfig
   devToolsEnabled?: boolean
 }
 
@@ -120,6 +122,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin {
         compiler: compiler ?? resolveCompiler(config.root),
         ...rest,
         root: config.root,
+        viteConfig: config,
         isProduction: config.isProduction,
         sourceMap: config.command === 'build' ? !!config.build.sourcemap : true,
         cssDevSourcemap:
@@ -165,9 +168,26 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin {
         // select corresponding block for sub-part virtual modules
         if (query.vue) {
           if (query.src) {
-            return fs.readFileSync(filename, 'utf-8')
+            assertFileLoadingAllowed(options, this.environment.config, filename)
+            try {
+              return fs.readFileSync(filename, 'utf-8')
+            } catch (error) {
+              const owner = getSrcDescriptor(filename, query)?.filename
+              const suffix = owner ? ` imported by ${owner}` : ''
+              throw this.error(
+                `Failed to load ${
+                  query.type || 'block'
+                } src "${filename}"${suffix}: ${
+                  error instanceof Error ? error.message : String(error)
+                }`
+              )
+            }
           }
-          const descriptor = getDescriptor(filename, options)!
+          const descriptor = getDescriptor(
+            filename,
+            options,
+            this.environment.config
+          )!
           let block: SFCBlock | null | undefined
           if (query.type === 'script') {
             // handle <script> + <script setup> merge via compileScript()
@@ -218,7 +238,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin {
           // sub block request
           const descriptor = query.src
             ? getSrcDescriptor(filename, query)!
-            : getDescriptor(filename, options)!
+            : getDescriptor(filename, options, this.environment.config)!
 
           if (query.type === 'template') {
             return {

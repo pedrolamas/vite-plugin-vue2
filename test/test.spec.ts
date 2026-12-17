@@ -1,3 +1,7 @@
+import os from 'node:os'
+import path from 'node:path'
+import fs from 'fs-extra'
+import slash from 'slash'
 import type puppeteer from 'puppeteer'
 import { beforeAll, afterAll, describe, test, expect } from 'vitest'
 import {
@@ -155,4 +159,32 @@ export function declareTests(isBuild: boolean) {
     await el!.click()
     expect(await getComputedColor(el!)).toBe(`rgb(0, 128, 0)`)
   })
+
+  if (!isBuild) {
+    test('server.fs restrictions', async () => {
+      // denied by the default `server.fs.deny` (`.env.*`)
+      const denied = path.join(__dirname, '../temp/.env.fs-serve')
+      // outside of `server.fs.allow`; extensionless so Vite treats it as a JS
+      // request and hands it to the plugin's `load` hook
+      const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), 'fs-serve-'))
+      const outside = path.join(outsideDir, 'secret')
+      await fs.writeFile(denied, 'SECRET=denied')
+      await fs.writeFile(outside, 'SECRET=outside')
+      try {
+        for (const url of [
+          '/.env.fs-serve?import&vue&type=script&src=true&lang.js',
+          '/.env.fs-serve?import&vue&type=script&lang.js',
+          `/@fs${slash(outside)}?vue&type=script&src=true&lang.js`,
+          `/@fs${slash(outside)}?vue&type=script&lang.js`
+        ]) {
+          const res = await fetch(`http://localhost:5173${url}`)
+          expect(res.status, url).toBe(403)
+          expect(await res.text(), url).not.toContain('SECRET')
+        }
+      } finally {
+        await fs.remove(denied)
+        await fs.remove(outsideDir)
+      }
+    })
+  }
 }
