@@ -269,7 +269,7 @@ async function genScriptCode(
         '_sfc_main',
         [...defaultPlugins, ...userPlugins]
       )
-      map = script.map
+      map = script.map as unknown as RawSourceMap | undefined
     } else {
       if (script.src) {
         await linkSrcToDescriptor(script.src, descriptor, pluginContext, false)

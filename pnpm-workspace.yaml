@@ -5,4 +5,5 @@ onlyBuiltDependencies:
   - puppeteer
 
 overrides:
+  typescript: $typescript
   vue: $vue

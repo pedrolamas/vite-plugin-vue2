@@ -13,13 +13,14 @@ pnpm install
 pnpm build        # unbuild → dist/{index.mjs,index.cjs,index.d.ts}, then scripts/patchCJS.ts
 pnpm test         # vitest run — the full e2e suite
 pnpm format:check # prettier --check . (also run in CI)
+pnpm type-check   # tsc --noEmit (also run in CI)
 pnpm dev          # unbuild --stub (watch-less stub build)
 pnpm release      # interactive: version bump → test → build → changelog → publish → tag
 ```
 
 `pnpm release` refuses to run on a dirty working tree and commits only `package.json`, `CHANGELOG.md` and `pnpm-lock.yaml`.
 
-There is **no typecheck or lint script**. `pnpm build` is the de-facto typecheck (unbuild emits declarations). Formatting is Prettier **3.x** (`.prettierrc`: no semicolons, single quotes, no trailing commas, `arrowParens: avoid`); `pnpm format:check` checks it (CI runs it), and `.prettierignore` skips generated files (`dist`, `temp`, `pnpm-lock.yaml`, `CHANGELOG.md`).
+There is **no lint script**. `pnpm type-check` type-checks `src/` (CI runs it); `pnpm build` does not type-check, it only emits declarations. `typescript` is aliased to `typescript-native-bridge` (TypeScript 6's JS API on top of the TypeScript 7 native checker) and forced on every consumer by a `pnpm-workspace.yaml` override: plain TypeScript 7 has no JS API, which unbuild's `rollup-plugin-dts` needs. Formatting is Prettier **3.x** (`.prettierrc`: no semicolons, single quotes, no trailing commas, `arrowParens: avoid`); `pnpm format:check` checks it (CI runs it), and `.prettierignore` skips generated files (`dist`, `temp`, `pnpm-lock.yaml`, `CHANGELOG.md`).
 
 Run a single test by name (test names are in `test/test.spec.ts`):
 

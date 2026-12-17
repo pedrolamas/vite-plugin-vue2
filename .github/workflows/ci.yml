@@ -34,6 +34,10 @@ jobs:
         if: matrix.vite == ''
         run: pnpm format:check
 
+      - name: Type check
+        if: matrix.vite == ''
+        run: pnpm type-check
+
       - name: Install vite ${{ matrix.vite }}
         if: matrix.vite != ''
         run: pnpm add -D vite@${{ matrix.vite }}
