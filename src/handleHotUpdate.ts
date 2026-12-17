@@ -75,7 +75,6 @@ export async function handleHotUpdate(
     needRerender = true
   }
 
-  let didUpdateStyle = false
   const prevStyles = prevDescriptor.styles || []
   const nextStyles = descriptor.styles || []
 
@@ -97,7 +96,6 @@ export async function handleHotUpdate(
     const prev = prevStyles[i]
     const next = nextStyles[i]
     if (!prev || !isEqualBlock(prev, next)) {
-      didUpdateStyle = true
       const mod = jsModules.find(
         m =>
           m.url.includes(`type=style&index=${i}`) &&
@@ -144,9 +142,7 @@ export async function handleHotUpdate(
     }
   }
 
-  const updateType = []
   if (needRerender) {
-    updateType.push(`template`)
     // template is inlined into main, add main module instead
     if (!templateModule) {
       affectedModules.add(mainModule)
@@ -156,9 +152,6 @@ export async function handleHotUpdate(
       )
       styleImporters.forEach(m => affectedModules.add(m))
     }
-  }
-  if (didUpdateStyle) {
-    updateType.push(`style`)
   }
   return [...affectedModules].filter(Boolean) as ModuleNode[]
 }

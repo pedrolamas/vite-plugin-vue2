@@ -47,9 +47,6 @@ importers:
       puppeteer:
         specifier: ^24.39.1
         version: 24.39.1(typescript@5.9.3)
-      rollup:
-        specifier: ^4.68.8
-        version: 4.68.8
       semver:
         specifier: ^7.8.6
         version: 7.8.6

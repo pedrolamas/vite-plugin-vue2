@@ -48,8 +48,6 @@ export interface Options {
   >
   style?: Partial<Pick<SFCStyleCompileOptions, 'trim'>>
 
-  // customElement?: boolean | string | RegExp | (string | RegExp)[]
-  // reactivityTransform?: boolean | string | RegExp | (string | RegExp)[]
   compiler?: typeof _compiler
 }
 
@@ -68,12 +66,7 @@ function toArray<T>(value: T | T[] | undefined): T[] {
 }
 
 export default function vuePlugin(rawOptions: Options = {}): Plugin {
-  const {
-    include = /\.vue$/,
-    exclude
-    // customElement = /\.ce\.vue$/,
-    // reactivityTransform = false
-  } = rawOptions
+  const { include = /\.vue$/, exclude } = rawOptions
 
   const filter = createFilter(include, exclude)
 
@@ -99,8 +92,6 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin {
     ...rawOptions,
     include,
     exclude,
-    // customElement,
-    // reactivityTransform,
     root: process.cwd(),
     sourceMap: true,
     cssDevSourcemap: false,
@@ -251,16 +242,6 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin {
           return
         }
         if (!filter(filename) && !query.vue) {
-          // if (
-          //   !query.vue &&
-          //   refTransformFilter(filename) &&
-          //   options.compiler.shouldTransformRef(code)
-          // ) {
-          //   return options.compiler.transformRef(code, {
-          //     filename,
-          //     sourceMap: true
-          //   })
-          // }
           return
         }
 
