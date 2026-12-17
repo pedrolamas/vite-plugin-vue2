@@ -8,7 +8,14 @@ on:
       - main
 jobs:
   test:
+    name: test (vite ${{ matrix.vite || 'lockfile' }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # '' = the version in pnpm-lock.yaml; 8.0.0 = the minimum of the
+        # `vite` peerDependencies range
+        vite: ['', '8.0.0']
     steps:
       - uses: actions/checkout@v4
 
@@ -22,6 +29,10 @@ jobs:
           cache: 'pnpm'
 
       - run: pnpm install
+
+      - name: Install vite ${{ matrix.vite }}
+        if: matrix.vite != ''
+        run: pnpm add -D vite@${{ matrix.vite }}
 
       - name: Install puppeteer browsers
         run: pnpm exec puppeteer browsers install chrome

@@ -100,4 +100,4 @@ Gotchas:
 - Branches must be prefixed `pedrolamas/`.
 - Conventional commits (`fix:`, `ci:`, `chore:`, `feat:`, `release:`) — the changelog is generated from them.
 - `playground/` is a pnpm workspace package; `pnpm-workspace.yaml` pins its `vue` to the root devDependency.
-- Node is pinned by `.node-version` (v24.12.0); CI runs a single OS/Node combo with no Vite version matrix.
+- Node is pinned by `.node-version` (v24.12.0); CI runs one OS/Node combo but tests two Vite versions: the lockfile's and `8.0.0` (the `peerDependencies` minimum). Bump that matrix entry if the peer range's minimum changes.
