@@ -4,15 +4,10 @@
 ### Bug Fixes
 
 * check server.fs before loading files ([#5](https://github.com/pedrolamas/vite-plugin-vue2/issues/5)) ([b256cf5](https://github.com/pedrolamas/vite-plugin-vue2/commit/b256cf5c0f4dd972622b96bf120a5a5eab405854))
-
-
-
-## [2.5.1](https://github.com/pedrolamas/vite-plugin-vue2/compare/v2.5.0...v2.5.1) (2026-12-17)
-
-
-### Bug Fixes
-
-* check server.fs before loading files ([#5](https://github.com/pedrolamas/vite-plugin-vue2/issues/5)) ([b256cf5](https://github.com/pedrolamas/vite-plugin-vue2/commit/b256cf5c0f4dd972622b96bf120a5a5eab405854))
+* **hmr:** pass non-JS modules through hot updates, fixing Tailwind CSS not updating on `.vue` edits ([1509de9](https://github.com/pedrolamas/vite-plugin-vue2/commit/1509de975706279d2674ff9aa60881def31b56de))
+* **hmr:** reload when a dependency such as `<script src>` changes after a template-only edit ([1509de9](https://github.com/pedrolamas/vite-plugin-vue2/commit/1509de975706279d2674ff9aa60881def31b56de))
+* watch `src` block files, including those outside the project root ([1509de9](https://github.com/pedrolamas/vite-plugin-vue2/commit/1509de975706279d2674ff9aa60881def31b56de))
+* suppress Lightning CSS warnings for `:deep`, `::v-deep` and `:global` in scoped styles ([1509de9](https://github.com/pedrolamas/vite-plugin-vue2/commit/1509de975706279d2674ff9aa60881def31b56de))
 
 
 
