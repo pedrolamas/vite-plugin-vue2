@@ -2,6 +2,8 @@
 import { ref } from 'vue'
 
 const color = ref('red')
+// not used by the style initially; the hmr test adds it
+const bg = ref('rgb(0, 0, 255)')
 </script>
 
 <template>

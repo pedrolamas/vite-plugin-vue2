@@ -42,20 +42,22 @@ export async function handleHotUpdate(
   )
   const templateModule = jsModules.find(m => /type=template/.test(m.url))
 
+  // the script is a separate module when it can't be inlined into the main one
+  let scriptModule: ModuleNode | undefined
+  if (
+    (descriptor.scriptSetup?.lang && !descriptor.scriptSetup.src) ||
+    (descriptor.script?.lang && !descriptor.script.src)
+  ) {
+    const scriptModuleRE = new RegExp(
+      `type=script.*&lang\.${
+        descriptor.scriptSetup?.lang || descriptor.script?.lang
+      }$`
+    )
+    scriptModule = jsModules.find(m => scriptModuleRE.test(m.url))
+  }
+
   const scriptChanged = hasScriptChanged(prevDescriptor, descriptor)
   if (scriptChanged) {
-    let scriptModule: ModuleNode | undefined
-    if (
-      (descriptor.scriptSetup?.lang && !descriptor.scriptSetup.src) ||
-      (descriptor.script?.lang && !descriptor.script.src)
-    ) {
-      const scriptModuleRE = new RegExp(
-        `type=script.*&lang\.${
-          descriptor.scriptSetup?.lang || descriptor.script?.lang
-        }$`
-      )
-      scriptModule = jsModules.find(m => scriptModuleRE.test(m.url))
-    }
     affectedModules.add(scriptModule || mainModule)
   }
 
@@ -78,10 +80,15 @@ export async function handleHotUpdate(
   const prevStyles = prevDescriptor.styles || []
   const nextStyles = descriptor.styles || []
 
-  // force reload if CSS vars injection changed
-  // if (prevDescriptor.cssVars.join('') !== descriptor.cssVars.join('')) {
-  //   affectedModules.add(mainModule)
-  // }
+  // force reload if CSS vars injection changed: the injection code is part of
+  // the compiled script, so updating the style module alone is not enough
+  if (
+    JSON.stringify(prevDescriptor.cssVars) !==
+    JSON.stringify(descriptor.cssVars)
+  ) {
+    affectedModules.add(scriptModule)
+    affectedModules.add(mainModule)
+  }
 
   // force reload if scoped status has changed
   if (prevStyles.some(s => s.scoped) !== nextStyles.some(s => s.scoped)) {
