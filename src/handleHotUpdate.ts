@@ -17,7 +17,12 @@ export async function handleHotUpdate(
   { file, modules, read, server }: HmrContext,
   options: ResolvedOptions
 ): Promise<ModuleNode[] | void> {
-  const prevDescriptor = getDescriptor(file, options, false)
+  const prevDescriptor = getDescriptor(
+    file,
+    options,
+    server.environments.client.config,
+    false
+  )
   if (!prevDescriptor) {
     // file hasn't been requested yet (e.g. async component)
     return

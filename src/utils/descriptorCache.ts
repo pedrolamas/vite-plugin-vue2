@@ -3,7 +3,9 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import slash from 'slash'
 import type { SFCDescriptor } from 'vue/compiler-sfc'
+import type { ResolvedConfig, ResolvedEnvironmentOptions } from 'vite'
 import type { ResolvedOptions, VueQuery } from '..'
+import { assertFileLoadingAllowed } from './fsServe'
 
 // compiler-sfc should be exported so it can be re-used
 export interface SFCParseResult {
@@ -55,12 +57,14 @@ export function setPrevDescriptor(
 export function getDescriptor(
   filename: string,
   options: ResolvedOptions,
+  environmentConfig: (ResolvedConfig & ResolvedEnvironmentOptions) | undefined,
   createIfNotFound = true
 ): SFCDescriptor | undefined {
   if (cache.has(filename)) {
     return cache.get(filename)!
   }
   if (createIfNotFound) {
+    assertFileLoadingAllowed(options, environmentConfig, filename)
     const { descriptor, errors } = createDescriptor(
       filename,
       fs.readFileSync(filename, 'utf-8'),
