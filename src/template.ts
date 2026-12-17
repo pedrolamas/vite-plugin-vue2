@@ -64,7 +64,7 @@ export function compile(
   })
 
   if (result.errors.length) {
-    result.errors.forEach((error) =>
+    result.errors.forEach(error =>
       pluginContext.error(
         typeof error === 'string'
           ? { id: filename, message: error }
@@ -74,7 +74,7 @@ export function compile(
   }
 
   if (result.tips.length) {
-    result.tips.forEach((tip) =>
+    result.tips.forEach(tip =>
       pluginContext.warn({
         id: filename,
         message: typeof tip === 'string' ? tip : tip.msg
@@ -95,7 +95,7 @@ function resolveTemplateCompilerOptions(
     return
   }
   const resolvedScript = getResolvedScript(descriptor, ssr)
-  const hasScoped = descriptor.styles.some((s) => s.scoped)
+  const hasScoped = descriptor.styles.some(s => s.scoped)
   const { id, filename } = descriptor
 
   let preprocessOptions = block.lang && options.template?.preprocessOptions

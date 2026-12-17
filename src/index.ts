@@ -1,7 +1,10 @@
 import fs from 'node:fs'
 import { createFilter, mergeAlias, normalizePath } from 'vite'
 import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite'
-import { exactRegex, makeIdFiltersToMatchWithQuery } from '@rolldown/pluginutils'
+import {
+  exactRegex,
+  makeIdFiltersToMatchWithQuery
+} from '@rolldown/pluginutils'
 import type {
   SFCBlock,
   SFCScriptCompileOptions,
@@ -75,10 +78,19 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin {
   const filter = createFilter(include, exclude)
 
   const vueQueryFilter = /[?&]vue\b/
-  const idFilter = [exactRegex(NORMALIZER_ID), exactRegex(HMR_RUNTIME_ID), vueQueryFilter]
+  const idFilter = [
+    exactRegex(NORMALIZER_ID),
+    exactRegex(HMR_RUNTIME_ID),
+    vueQueryFilter
+  ]
   const transformIdFilter = {
-    include: [...makeIdFiltersToMatchWithQuery(toArray(include)), vueQueryFilter],
-    exclude: exclude ? makeIdFiltersToMatchWithQuery(toArray(exclude)) : undefined
+    include: [
+      ...makeIdFiltersToMatchWithQuery(toArray(include)),
+      vueQueryFilter
+    ],
+    exclude: exclude
+      ? makeIdFiltersToMatchWithQuery(toArray(exclude))
+      : undefined
   }
 
   let options: ResolvedOptions = {

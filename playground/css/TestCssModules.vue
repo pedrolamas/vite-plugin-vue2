@@ -2,7 +2,7 @@
 import imported from './testCssModules.module.css'
 
 export default {
-  data: () => ({ imported }),
+  data: () => ({ imported })
 }
 </script>
 

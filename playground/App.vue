@@ -29,6 +29,6 @@ import TestCssVBind from './css/TestCssVBind.vue'
     <TestAssets />
     <TestES2020Features />
     <TestComponent />
-    <TestCssVBind/>
+    <TestCssVBind />
   </div>
 </template>

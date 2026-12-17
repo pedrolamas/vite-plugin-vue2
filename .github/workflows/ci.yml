@@ -30,6 +30,10 @@ jobs:
 
       - run: pnpm install
 
+      - name: Check formatting
+        if: matrix.vite == ''
+        run: pnpm format:check
+
       - name: Install vite ${{ matrix.vite }}
         if: matrix.vite != ''
         run: pnpm add -D vite@${{ matrix.vite }}

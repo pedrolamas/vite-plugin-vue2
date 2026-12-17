@@ -38,9 +38,9 @@ export async function handleHotUpdate(
     nonJsModules // this plugin does not handle non-js modules
   )
   const mainModule = jsModules.find(
-    (m) => !/type=/.test(m.url) || /type=script/.test(m.url)
+    m => !/type=/.test(m.url) || /type=script/.test(m.url)
   )
-  const templateModule = jsModules.find((m) => /type=template/.test(m.url))
+  const templateModule = jsModules.find(m => /type=template/.test(m.url))
 
   const scriptChanged = hasScriptChanged(prevDescriptor, descriptor)
   if (scriptChanged) {
@@ -54,7 +54,7 @@ export async function handleHotUpdate(
           descriptor.scriptSetup?.lang || descriptor.script?.lang
         }$`
       )
-      scriptModule = jsModules.find((m) => scriptModuleRE.test(m.url))
+      scriptModule = jsModules.find(m => scriptModuleRE.test(m.url))
     }
     affectedModules.add(scriptModule || mainModule)
   }
@@ -85,7 +85,7 @@ export async function handleHotUpdate(
   // }
 
   // force reload if scoped status has changed
-  if (prevStyles.some((s) => s.scoped) !== nextStyles.some((s) => s.scoped)) {
+  if (prevStyles.some(s => s.scoped) !== nextStyles.some(s => s.scoped)) {
     // template needs to be invalidated as well
     affectedModules.add(templateModule)
     affectedModules.add(mainModule)
@@ -99,7 +99,7 @@ export async function handleHotUpdate(
     if (!prev || !isEqualBlock(prev, next)) {
       didUpdateStyle = true
       const mod = jsModules.find(
-        (m) =>
+        m =>
           m.url.includes(`type=style&index=${i}`) &&
           m.url.endsWith(`.${next.lang || 'css'}`)
       )
@@ -132,7 +132,7 @@ export async function handleHotUpdate(
       const prev = prevCustoms[i]
       const next = nextCustoms[i]
       if (!prev || !isEqualBlock(prev, next)) {
-        const mod = jsModules.find((m) =>
+        const mod = jsModules.find(m =>
           m.url.includes(`type=${prev.type}&index=${i}`)
         )
         if (mod) {
@@ -151,10 +151,10 @@ export async function handleHotUpdate(
     if (!templateModule) {
       affectedModules.add(mainModule)
     } else if (mainModule && !affectedModules.has(mainModule)) {
-      const styleImporters = [...mainModule.importers].filter((m) =>
+      const styleImporters = [...mainModule.importers].filter(m =>
         /\.css($|\?)/.test(m.url)
       )
-      styleImporters.forEach((m) => affectedModules.add(m))
+      styleImporters.forEach(m => affectedModules.add(m))
     }
   }
   if (didUpdateStyle) {
@@ -174,7 +174,7 @@ export function isEqualBlock(a: SFCBlock | null, b: SFCBlock | null): boolean {
   if (keysA.length !== keysB.length) {
     return false
   }
-  return keysA.every((key) => a.attrs[key] === b.attrs[key])
+  return keysA.every(key => a.attrs[key] === b.attrs[key])
 }
 
 export function isOnlyTemplateChanged(

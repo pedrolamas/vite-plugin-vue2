@@ -5,14 +5,14 @@ export default {
     return {
       custom: '',
       customLang: '',
-      customSrc: '',
+      customSrc: ''
     }
   },
   created() {
     this.custom = this.$options.__customBlock.custom
     this.customLang = this.$options.__customBlock.customLang
     this.customSrc = this.$options.__customBlock.customSrc
-  },
+  }
 }
 </script>
 
